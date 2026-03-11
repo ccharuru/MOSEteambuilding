@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<!-- saved from url=(0245)https://storage.abby.abb.com/elabbyinternalassistant/conversations/e44445e4-6856-43c1-bac8-514c36117498/output/MOSE_Discovery_Bingo_FINAL.html?se=2026-03-11T05%3A09%3A02Z&sp=r&sv=2025-07-05&sr=b&sig=OzQBBmaxitZD87ecXHnFEjTgsz86iutXBvsmViYyzA0%3D -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOSE Discovery Bingo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #FF000F 0%, #6764f6 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 10px; }
+        .container { background: white; border-radius: 12px; padding: 20px; max-width: 700px; width: 100%; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); }
+        h1 { text-align: center; color: #FF000F; margin-bottom: 15px; font-size: 28px; font-weight: bold; }
+        .undo-button-section { display: flex; justify-content: center; margin-bottom: 20px; }
+        .btn-undo { background: linear-gradient(135deg, #6764f6, #93a1ff); color: white; padding: 12px 30px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.3s ease; font-size: 14px; }
+        .btn-undo:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(103, 100, 246, 0.3); }
+        .btn-undo:disabled { opacity: 0.5; cursor: not-allowed; }
+        .instructions { background: #e4e7ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; line-height: 1.8; color: #333; white-space: pre-wrap; word-wrap: break-word; }
+        .game-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 20px; }
+        .criterion-card { background: linear-gradient(135deg, #6764f6, #93a1ff); color: white; padding: 8px; border-radius: 6px; text-align: center; cursor: pointer; transition: all 0.3s ease; font-weight: bold; font-size: 10px; min-height: 75px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; aspect-ratio: 1; overflow: hidden; word-break: break-word; hyphens: auto; line-height: 1.25; }
+        .criterion-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(103, 100, 246, 0.4); }
+        .criterion-card.active { background: linear-gradient(135deg, #FF000F, #ff957e); box-shadow: 0 4px 12px rgba(255, 0, 15, 0.5); }
+        .criterion-card.completed { background: linear-gradient(135deg, #28a745, #4caf50); cursor: default; pointer-events: none; }
+        .criterion-card.trivia { background: linear-gradient(135deg, #ffc107, #ffb300); font-size: 9px; }
+        .criterion-card.trivia.completed { background: linear-gradient(135deg, #28a745, #4caf50); }
+        .criterion-card .criterion-text { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
+        .criterion-card .matched-name { font-size: 8px; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); overflow-y: auto; }
+        .modal-content { background-color: white; margin: 30% auto; padding: 30px; border-radius: 12px; width: 90%; max-width: 500px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
+        .modal-text { color: #333; font-size: 18px; font-weight: bold; margin-bottom: 20px; line-height: 1.6; word-wrap: break-word; }
+        .modal-input-section { margin: 20px 0; }
+        .modal-input-section label { display: block; color: #666; font-size: 14px; margin-bottom: 8px; }
+        .modal-input-section input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 16px; }
+        .modal-input-section input:focus { outline: none; border-color: #FF000F; }
+        .autocomplete-suggestions { background: white; border: 2px solid #ddd; border-top: none; border-radius: 0 0 6px 6px; max-height: 200px; overflow-y: auto; }
+        .autocomplete-item { padding: 12px; cursor: pointer; border-bottom: 1px solid #eee; }
+        .autocomplete-item:hover { background: #f5f5f5; }
+        .autocomplete-item.used { opacity: 0.5; text-decoration: line-through; pointer-events: none; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-buttons button { flex: 1; padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+        .btn-submit { background: linear-gradient(135deg, #FF000F, #ff957e); color: white; }
+        .btn-cancel { background: linear-gradient(135deg, #6c757d, #adb5bd); color: white; }
+        .stats { background: #f5f5f5; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+        .stat-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .stat-label { color: #666; }
+        .stat-value { color: #FF000F; font-weight: bold; }
+        .message { text-align: center; padding: 15px; border-radius: 6px; margin-bottom: 15px; font-weight: bold; display: none; font-size: 16px; }
+        .message.success { background: #d4edda; color: #155724; display: block; }
+        .message.error { background: #f8d7da; color: #721c24; display: block; }
+        .progress-bar { background: #ddd; height: 8px; border-radius: 4px; margin-bottom: 15px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, #FF000F, #6764f6); height: 100%; transition: width 0.3s ease; }
+        @media (max-width: 600px) { 
+            .container { padding: 15px; } 
+            h1 { font-size: 22px; } 
+            .game-board { gap: 6px; } 
+            .criterion-card { font-size: 9px; min-height: 70px; padding: 6px; } 
+            .instructions { font-size: 12px; } 
+            .modal-content { margin: 20% auto; width: 95%; padding: 20px; } 
+            .modal-text { font-size: 16px; }
+        }
+    </style>
+<script>bazadebezolkohpepadr="1087685607"</script><script type="text/javascript" src="./MOSE Discovery Bingo final_files/40d4c1c8" defer=""></script></head>
+<body>
+    <div class="container">
+        <h1>🎯 MOSE Discovery Bingo</h1>
+        
+        <div class="undo-button-section">
+            <button class="btn-undo" id="undoBtn" onclick="undoLastMatch()" disabled="">↶ Undo</button>
+        </div>
+        
+        <div class="instructions">How to play: Find people who match each criterion! For trivia questions (gold squares), enter the answer directly. For people criteria, type a name (3+ letters for suggestions). Each name can only be used once.
+
+Prizes: 20 AbbY points for the first 2️⃣ people to complete a line of 6 (in any direction)
+100 AbbY points for the first person to fill in all 27 names
+
+It's possible to fill out the grid yourself but much more fun if you chat to everyone 😊</div>
+
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%;"></div></div>
+        
+        <div class="stats">
+            <div class="stat-item"><span class="stat-label">Names Matched:</span><span class="stat-value" id="namesCount">0 / 27</span></div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="game-board" id="gameBoard"><div class="criterion-card" data-index="0"><div class="criterion-text">Someone you're meeting in person for the first time today</div></div><div class="criterion-card trivia" data-index="1"><div class="criterion-text">In what year was ABB officially founded?</div></div><div class="criterion-card" data-index="2"><div class="criterion-text">Someone who has been to Singapore before</div></div><div class="criterion-card" data-index="3"><div class="criterion-text">Someone who hates pineapple on pizza</div></div><div class="criterion-card" data-index="4"><div class="criterion-text">Someone who has worked at ABB Australia for 5 years (rounded)</div></div><div class="criterion-card" data-index="5"><div class="criterion-text">Someone who joined ABB Australia less than 6 months ago</div></div><div class="criterion-card" data-index="6"><div class="criterion-text">Someone who speaks more than 2 languages</div></div><div class="criterion-card" data-index="7"><div class="criterion-text">Someone who has worked at ABB for over 20 years</div></div><div class="criterion-card trivia" data-index="8"><div class="criterion-text">How many people are at this team building?</div></div><div class="criterion-card" data-index="9"><div class="criterion-text">Someone who joined ABB Australia less than 12 months ago</div></div><div class="criterion-card" data-index="10"><div class="criterion-text">Someone who has worked in a different ABB Business Area before</div></div><div class="criterion-card" data-index="11"><div class="criterion-text">Someone who has worked at ABB Australia for 10-15 years</div></div><div class="criterion-card" data-index="12"><div class="criterion-text">Someone who knows what an ACS800-17 R8i is</div></div><div class="criterion-card" data-index="13"><div class="criterion-text">Someone who previously lived in the UK</div></div><div class="criterion-card" data-index="14"><div class="criterion-text">Someone who likes pineapple on pizza</div></div><div class="criterion-card" data-index="15"><div class="criterion-text">Someone who has been to Malaysia before</div></div><div class="criterion-card" data-index="16"><div class="criterion-text">Someone who has worked at ABB overseas</div></div><div class="criterion-card trivia" data-index="17"><div class="criterion-text">What is the postcode of the ABB NSW office?</div></div><div class="criterion-card" data-index="18"><div class="criterion-text">Someone who is an expert at using SAP</div></div><div class="criterion-card" data-index="19"><div class="criterion-text">Someone who has lived in four or more cities before</div></div><div class="criterion-card" data-index="20"><div class="criterion-text">Someone who used to live in Melbourne (but currently doesn't)</div></div><div class="criterion-card trivia" data-index="21"><div class="criterion-text">What is the postcode of the ABB VIC office?</div></div><div class="criterion-card trivia" data-index="22"><div class="criterion-text">How many Motion Services workshops are there on the East Coast?</div></div><div class="criterion-card" data-index="23"><div class="criterion-text">Someone who has worked at ABB Australia for 15-20 years</div></div><div class="criterion-card" data-index="24"><div class="criterion-text">Someone who used to live in Sydney (but currently doesn't)</div></div><div class="criterion-card" data-index="25"><div class="criterion-text">Someone who can explain what Stop Take 5 means</div></div><div class="criterion-card" data-index="26"><div class="criterion-text">Someone who has been to Finland before</div></div><div class="criterion-card" data-index="27"><div class="criterion-text">Someone who owns a cat</div></div><div class="criterion-card trivia" data-index="28"><div class="criterion-text">How many divisions are in ABB Motion?</div></div><div class="criterion-card trivia" data-index="29"><div class="criterion-text">Today's date in DDMM?</div></div><div class="criterion-card" data-index="30"><div class="criterion-text">Someone who speaks another language</div></div><div class="criterion-card trivia" data-index="31"><div class="criterion-text">What is the postcode of the MOSE QLD office?</div></div><div class="criterion-card" data-index="32"><div class="criterion-text">Someone who has lived in the same city for 20 years or more</div></div><div class="criterion-card" data-index="33"><div class="criterion-text">Someone who owns a dog</div></div><div class="criterion-card" data-index="34"><div class="criterion-text">Someone who is an expert at using Workday</div></div><div class="criterion-card" data-index="35"><div class="criterion-text">Someone whose role does not relate to VSDs or motors</div></div></div>
+    </div>
+
+    <div id="criterionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-text" id="modalText"></div>
+            <div class="modal-input-section">
+                <label id="inputLabel">Enter name or answer:</label>
+                <input type="text" id="criterionInput" placeholder="Type here..." autocomplete="off">
+                <div class="autocomplete-suggestions" id="suggestions"></div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-submit" onclick="submitAnswer()">Submit</button>
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const allNames = ["Peter Borg", "Stephen", "Geoff", "Peter Fernandes", "Nick", "Moril", "Sarin", "Mile", "Richard", "Ping", "Peta", "Charlotte", "Adele", "Aran", "Anmol", "Priya", "Sarah", "Meagan", "Jason", "Vishal", "Ken", "Yaser", "Judy", "Thuong", "Jayk", "Megan", "Somit"];
+        const criteria = [{"text": "Someone you're meeting in person for the first time today", "isTrivia": false, "answer": null}, {"text": "In what year was ABB officially founded?", "isTrivia": true, "answer": 1988}, {"text": "Someone who has been to Singapore before", "isTrivia": false, "answer": null}, {"text": "Someone who hates pineapple on pizza", "isTrivia": false, "answer": null}, {"text": "Someone who has worked at ABB Australia for 5 years (rounded)", "isTrivia": false, "answer": null}, {"text": "Someone who joined ABB Australia less than 6 months ago", "isTrivia": false, "answer": null}, {"text": "Someone who speaks more than 2 languages", "isTrivia": false, "answer": null}, {"text": "Someone who has worked at ABB for over 20 years", "isTrivia": false, "answer": null}, {"text": "How many people are at this team building?", "isTrivia": true, "answer": 27}, {"text": "Someone who joined ABB Australia less than 12 months ago", "isTrivia": false, "answer": null}, {"text": "Someone who has worked in a different ABB Business Area before", "isTrivia": false, "answer": null}, {"text": "Someone who has worked at ABB Australia for 10-15 years", "isTrivia": false, "answer": null}, {"text": "Someone who knows what an ACS800-17 R8i is", "isTrivia": false, "answer": null}, {"text": "Someone who previously lived in the UK", "isTrivia": false, "answer": null}, {"text": "Someone who likes pineapple on pizza", "isTrivia": false, "answer": null}, {"text": "Someone who has been to Malaysia before", "isTrivia": false, "answer": null}, {"text": "Someone who has worked at ABB overseas", "isTrivia": false, "answer": null}, {"text": "What is the postcode of the ABB NSW office?", "isTrivia": true, "answer": 2170}, {"text": "Someone who is an expert at using SAP", "isTrivia": false, "answer": null}, {"text": "Someone who has lived in four or more cities before", "isTrivia": false, "answer": null}, {"text": "Someone who used to live in Melbourne (but currently doesn't)", "isTrivia": false, "answer": null}, {"text": "What is the postcode of the ABB VIC office?", "isTrivia": true, "answer": 3168}, {"text": "How many Motion Services workshops are there on the East Coast?", "isTrivia": true, "answer": 2}, {"text": "Someone who has worked at ABB Australia for 15-20 years", "isTrivia": false, "answer": null}, {"text": "Someone who used to live in Sydney (but currently doesn't)", "isTrivia": false, "answer": null}, {"text": "Someone who can explain what Stop Take 5 means", "isTrivia": false, "answer": null}, {"text": "Someone who has been to Finland before", "isTrivia": false, "answer": null}, {"text": "Someone who owns a cat", "isTrivia": false, "answer": null}, {"text": "How many divisions are in ABB Motion?", "isTrivia": true, "answer": 6}, {"text": "Today's date in DDMM?", "isTrivia": true, "answer": 1103}, {"text": "Someone who speaks another language", "isTrivia": false, "answer": null}, {"text": "What is the postcode of the MOSE QLD office?", "isTrivia": true, "answer": 2103}, {"text": "Someone who has lived in the same city for 20 years or more", "isTrivia": false, "answer": null}, {"text": "Someone who owns a dog", "isTrivia": false, "answer": null}, {"text": "Someone who is an expert at using Workday", "isTrivia": false, "answer": null}, {"text": "Someone whose role does not relate to VSDs or motors", "isTrivia": false, "answer": null}];
+        let usedNames = new Set();
+        let completedSquares = {};
+        let undoStack = [];
+        let selectedIndex = null;
+        const modal = document.getElementById('criterionModal');
+        const input = document.getElementById('criterionInput');
+        const suggestions = document.getElementById('suggestions');
+        const undoBtn = document.getElementById('undoBtn');
+
+        function initializeGame() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+            
+            criteria.forEach((criterion, index) => {
+                const card = document.createElement('div');
+                card.className = 'criterion-card';
+                if (criterion.isTrivia) card.classList.add('trivia');
+                
+                const textDiv = document.createElement('div');
+                textDiv.className = 'criterion-text';
+                textDiv.textContent = criterion.text;
+                card.appendChild(textDiv);
+                
+                card.dataset.index = index;
+                card.onclick = function() { selectCriterion(index); };
+                
+                gameBoard.appendChild(card);
+            });
+            
+            updateStats();
+        }
+
+        function selectCriterion(index) {
+            if (completedSquares[index]) return;
+            
+            selectedIndex = index;
+            const criterion = criteria[index];
+            
+            document.getElementById('modalText').textContent = criterion.text;
+            document.getElementById('inputLabel').textContent = criterion.isTrivia ? 'Enter answer:' : 'Enter name:';
+            input.value = '';
+            suggestions.innerHTML = '';
+            modal.style.display = 'block';
+            input.focus();
+        }
+
+        input.addEventListener('input', function() {
+            const value = this.value.trim();
+            const criterion = criteria[selectedIndex];
+            
+            if (criterion.isTrivia || value.length < 3) {
+                suggestions.innerHTML = '';
+                return;
+            }
+            
+            const matches = allNames.filter(name => 
+                name.toLowerCase().includes(value.toLowerCase())
+            );
+            
+            suggestions.innerHTML = '';
+            matches.forEach(name => {
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                if (usedNames.has(name)) item.classList.add('used');
+                item.textContent = name;
+                item.onclick = function() {
+                    if (!usedNames.has(name)) {
+                        input.value = name;
+                        suggestions.innerHTML = '';
+                    }
+                };
+                suggestions.appendChild(item);
+            });
+        });
+
+        function submitAnswer() {
+            const value = input.value.trim();
+            const criterion = criteria[selectedIndex];
+            
+            if (!value) {
+                showMessage('Please enter a value!', 'error');
+                return;
+            }
+            
+            if (criterion.isTrivia) {
+                const answer = String(criterion.answer);
+                if (value === answer) {
+                    markComplete(selectedIndex, value, true);
+                    closeModal();
+                } else {
+                    showMessage('Incorrect answer. Try again!', 'error');
+                }
+            } else {
+                if (!allNames.includes(value)) {
+                    showMessage('Name not in list. Check spelling!', 'error');
+                    return;
+                }
+                if (usedNames.has(value)) {
+                    showMessage('Name already used!', 'error');
+                    return;
+                }
+                usedNames.add(value);
+                markComplete(selectedIndex, value, false);
+                closeModal();
+            }
+        }
+
+        function markComplete(index, value, isTrivia) {
+            completedSquares[index] = value;
+            undoStack.push({ index: index, value: value, isTrivia: isTrivia });
+            
+            const card = document.querySelector(`.criterion-card[data-index="${index}"]`);
+            card.classList.add('completed');
+            
+            if (!isTrivia) {
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'matched-name';
+                nameDiv.textContent = value;
+                card.appendChild(nameDiv);
+            }
+            
+            updateStats();
+            checkWin();
+        }
+
+        function undoLastMatch() {
+            if (undoStack.length === 0) return;
+            
+            const lastMatch = undoStack.pop();
+            delete completedSquares[lastMatch.index];
+            
+            if (!lastMatch.isTrivia) {
+                usedNames.delete(lastMatch.value);
+            }
+            
+            const card = document.querySelector(`.criterion-card[data-index="${lastMatch.index}"]`);
+            card.classList.remove('completed');
+            const nameDiv = card.querySelector('.matched-name');
+            if (nameDiv) nameDiv.remove();
+            
+            updateStats();
+            showMessage('Last match removed ↶', 'success');
+        }
+
+        function updateStats() {
+            const namesUsed = usedNames.size;
+            document.getElementById('namesCount').textContent = namesUsed + ' / 27';
+            
+            const progress = (namesUsed / 27) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            undoBtn.disabled = undoStack.length === 0;
+        }
+
+        function checkWin() {
+            if (usedNames.size === 27) {
+                setTimeout(() => {
+                    showMessage('🎉 You completed the game!', 'success');
+                }, 500);
+            }
+        }
+
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = 'message ' + type;
+            setTimeout(() => { message.className = 'message'; }, 3000);
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+            suggestions.innerHTML = '';
+        }
+
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') submitAnswer();
+        });
+
+        window.onclick = function(event) {
+            if (event.target == modal) closeModal();
+        }
+
+        initializeGame();
+    </script>
+<noscript><img src="https://storage.abby.abb.com/akam/13/pixel_40d4c1c8?a=dD1iMGNlYTUwMGFhNzJkODhmNGMzMjU5MmRhYTE0NGNjYWQ4Yzk0YmVjJmpzPW9mZg==" style="visibility: hidden; position: absolute; left: -999px; top: -999px;" /></noscript>
+</body></html>
